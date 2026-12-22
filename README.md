@@ -11,7 +11,16 @@ FAT32/exFAT drives and from FUSE mounts such as pCloud.
 
 ## Install
 
-Debian/Ubuntu, with the `.deb` from the [latest release](https://github.com/JueAve/jacp/releases/latest):
+Debian/Ubuntu, with automatic updates through `apt` (set up once):
+
+    sudo install -d /etc/apt/keyrings
+    sudo wget -O /etc/apt/keyrings/jacp.asc https://jueave.github.io/jacp/jacp.asc
+    echo "deb [signed-by=/etc/apt/keyrings/jacp.asc] https://jueave.github.io/jacp ./" | sudo tee /etc/apt/sources.list.d/jacp.list
+    sudo apt update
+    sudo apt install jacp
+
+Or install a single version with the `.deb` from the
+[latest release](https://github.com/JueAve/jacp/releases/latest):
 
     sudo apt install ./jacp_VERSION_all.deb
 
