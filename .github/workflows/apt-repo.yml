@@ -1,0 +1,55 @@
+# Publishes the .deb files of all GitHub releases as a signed apt repository
+# on GitHub Pages. Runs after a release was uploaded to PyPI, or by hand.
+# Every release needs its .deb attached before it is published.
+# Secret APT_SIGNING_KEY: ASCII-armored private GPG key without passphrase.
+name: Update apt repository
+on:
+  workflow_run:
+    workflows: [Publish to PyPI]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download the .deb files of all releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir debs
+          gh release list --limit 1000 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName' > tags
+          while read -r tag; do
+            gh release download "$tag" --pattern '*.deb' --dir debs
+          done < tags
+      - run: sudo apt-get update && sudo apt-get install -y apt-utils gnupg
+      - name: Build and sign the repository
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          [ -n "$APT_SIGNING_KEY" ] || { echo "::error::Secret APT_SIGNING_KEY is missing"; exit 1; }
+          GNUPGHOME=$(mktemp -d)
+          export GNUPGHOME
+          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
+          sh packaging/build_apt_repo.sh debs site
+          rm -rf "$GNUPGHOME"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
