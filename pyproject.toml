@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jacp"
+dynamic = ["version"]
+description = "Recursive copy with configurable conflict resolution (skip, size, time, hash)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "JueAve" }]
+keywords = ["copy", "sync", "backup", "exfat", "fat32"]
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Archiving :: Mirroring",
+]
+
+[project.optional-dependencies]
+fast = ["xxhash"]
+
+[project.urls]
+Homepage = "https://github.com/JueAve/jacp"
+Issues = "https://github.com/JueAve/jacp/issues"
+
+[project.scripts]
+jacp = "jacp:main"
+
+[tool.setuptools]
+py-modules = ["jacp"]
+
+[tool.setuptools.dynamic]
+version = { attr = "jacp.__version__" }

@@ -1,0 +1,99 @@
+.TH JACP 1 "" "jacp @VERSION@" "User Commands"
+.SH NAME
+jacp \- recursive copy with configurable conflict resolution
+.SH SYNOPSIS
+.B jacp
+[\fIOPTIONS\fR] \fISOURCE\fR [\fISOURCE\fR ...] \fIDESTINATION\fR
+.SH DESCRIPTION
+Copies files and directories recursively.
+Files that already exist in the destination are skipped unless one of
+\fB\-H\fR, \fB\-\-full\-hash\fR, \fB\-S\fR or \fB\-T\fR is given; these four
+exclude each other.
+.PP
+With a single source directory its contents are copied into \fIDESTINATION\fR.
+With several sources, or any quoted wildcard, files are copied into
+\fIDESTINATION\fR and directories to \fIDESTINATION/name\fR.
+Wildcards are also expanded by jacp itself.
+Symlinks and special files are reported but not copied.
+.PP
+Short options may be given in upper or lower case.
+.SH OPTIONS
+.TP
+.BR \-H ", " \-\-hash
+Overwrite if hashes differ (partial hash for files larger than 10 MB).
+.TP
+.B \-\-full\-hash
+Overwrite if hashes differ, always hashing the entire file.
+.TP
+.BR \-S ", " \-\-size
+Overwrite if the source is larger.
+.TP
+.BR \-T ", " \-\-time
+Overwrite if the source is more than 5 seconds newer.
+.TP
+.BR \-P ", " \-\-parallel
+Copy in parallel, using all CPU cores.
+.TP
+.BI \-\-jobs " N"
+Copy with exactly \fIN\fR parallel threads.
+.TP
+.BR \-n ", " \-\-dry\-run
+Simulate only; nothing is modified.
+.TP
+.BR \-v ", " \-\-verbose
+Show skipped files and hash details.
+.TP
+.BR \-q ", " \-\-quiet
+Print only errors and the final summary.
+.TP
+.BR \-e ", " \-\-exclude " \fIPATTERN\fR"
+Exclude file names matching \fIPATTERN\fR (repeatable, comma-separated).
+.TP
+.BI \-\-exclude\-dir " PATTERN"
+Exclude directories by name or relative path (repeatable, comma-separated).
+.TP
+.B \-\-delete
+Delete files in the destination that are not in the source.
+Refused if the source scan is incomplete or the source is empty.
+Preview it with \fB\-n\fR.
+.TP
+.B \-\-delete\-only
+Like \fB\-\-delete\fR, but copy nothing.
+.TP
+.B \-\-verify
+Compare full hashes of source and copy; a copy that differs is discarded.
+.TP
+.B \-\-strict
+Exit with 1 also if files were not copied (symlinks, special files).
+.TP
+.BI \-\-log " FILE"
+Also append the run to \fIFILE\fR.
+.TP
+.B \-\-version
+Show the version and exit.
+.TP
+.BR \-? ", " \-\-help
+Show help and exit.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+At least one error occurred.
+.TP
+.B 2
+Invalid command line.
+.TP
+.B 130
+Interrupted with Ctrl+C.
+.SH EXAMPLES
+.TP
+.B jacp \-n \-v ~/Photos /media/usb/Photos
+Show what would be copied.
+.TP
+.B jacp \-T \-P ~/Music /media/usb/Music
+Copy new and newer files in parallel.
+.SH SEE ALSO
+.BR cp (1),
+.BR rsync (1)
