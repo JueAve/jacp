@@ -14,7 +14,7 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python: ["3.13"]
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04      # newer images have no Python 3.9
             python: "3.9"
     runs-on: ${{ matrix.os }}
     steps:

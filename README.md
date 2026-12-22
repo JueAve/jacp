@@ -33,7 +33,7 @@ Symlinks and special files are reported but not copied. `--delete` removes files
 destination that are not in the source, so preview it with `-n` first.
 See `jacp --help` for all options.
 
-jacp is tested on Linux. It is written to run on Windows and macOS too, but has not been tested there yet.
+The automated tests run on Linux, Windows and macOS.
 
 ## License
 

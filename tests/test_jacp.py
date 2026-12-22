@@ -1,10 +1,27 @@
 """Tests for jacp (run with: python -m pytest -q)."""
 import subprocess
+import tempfile
 import time
 import sys
 from pathlib import Path
 
+import pytest
+
 JACP = str(Path(__file__).resolve().parent.parent / "jacp.py")
+
+
+def _fs_is_case_insensitive():
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "Probe").touch()
+        return (Path(d) / "pROBE").exists()
+
+
+CASE_INSENSITIVE_FS = _fs_is_case_insensitive()
+# These tests need source names that the file system itself cannot store.
+needs_case_sensitive_fs = pytest.mark.skipif(
+    CASE_INSENSITIVE_FS, reason="Foto.jpg and foto.jpg cannot both exist here")
+needs_trailing_spaces = pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows strips trailing spaces from names")
 
 
 def run(*args):
@@ -135,6 +152,7 @@ def test_delete_removes_orphans(tmp_path):
     assert (dst / "x.txt").exists()
 
 
+@needs_trailing_spaces
 def test_delete_keeps_files_copied_under_sanitised_name(tmp_path):
     src, dst = tmp_path / "src", tmp_path / "dst"
     (src / "Album ").mkdir(parents=True)
@@ -371,20 +389,21 @@ def _run_inproc(jacp, monkeypatch, *args):
     return 0
 
 
-def test_case_probe_on_case_sensitive_tmp_fs(tmp_path):
+def test_case_probe_matches_real_fs(tmp_path):
     jacp = _load_jacp()
     dst = tmp_path / "dst"
     dst.mkdir()
-    # Linux test fs (ext4/tmpfs) is case-sensitive; probe file is removed again
-    assert jacp._dst_is_case_insensitive(dst, {}, dry_run=False) is False
+    # the probe file is removed again
+    assert jacp._dst_is_case_insensitive(dst, {}, dry_run=False) is CASE_INSENSITIVE_FS
     assert list(dst.iterdir()) == []
     (dst / "Foto.jpg").write_text("x")
-    assert jacp._dst_is_case_insensitive(dst, {"Foto.jpg": (1, 0.0)}, False) is False
+    assert jacp._dst_is_case_insensitive(dst, {"Foto.jpg": (1, 0.0)}, False) is CASE_INSENSITIVE_FS
     # dry run into an empty destination: assume the worst
     assert jacp._dst_is_case_insensitive(tmp_path / "new", {}, dry_run=True) is True
     assert not (tmp_path / "new").exists()
 
 
+@needs_case_sensitive_fs
 def test_case_conflict_on_case_insensitive_dst(tmp_path, monkeypatch, capsys):
     jacp = _load_jacp()
     monkeypatch.setattr(jacp, "_dst_is_case_insensitive", lambda *a: True)
@@ -401,6 +420,7 @@ def test_case_conflict_on_case_insensitive_dst(tmp_path, monkeypatch, capsys):
     assert "other.txt" in copied and len(copied) == 2   # only one of the two
 
 
+@needs_case_sensitive_fs
 def test_case_variants_copied_on_case_sensitive_dst(tmp_path):
     src, dst = tmp_path / "src", tmp_path / "dst"
     src.mkdir()
@@ -425,9 +445,9 @@ def test_case_differs_not_deleted_on_case_insensitive_dst(tmp_path, monkeypatch,
     out, err = capsys.readouterr()
     assert code == 0, err
     assert "Case differs" in err
-    assert (dst / "foto.jpg").exists()          # not deleted as orphan
-    assert not (dst / "orphan.txt").exists()    # real orphan still deleted
-    assert not (dst / "Foto.jpg").exists()      # existing file was skipped, not copied
+    # foto.jpg is neither deleted as orphan nor copied again as Foto.jpg;
+    # the real orphan is still deleted
+    assert [p.name for p in dst.iterdir()] == ["foto.jpg"]
 
 
 def test_verify_counts_verified_files(tmp_path):
@@ -505,7 +525,9 @@ def test_output_never_crashes_on_unencodable_names(tmp_path):
                        env=env)
     assert r.returncode == 0, r.stderr
     assert (dst / "Grüße.txt").exists()
-    assert b"Gr\\xfc\\xdfe.txt" in r.stdout
+    # Windows output is always switched to UTF-8, elsewhere names are escaped
+    expected = "Grüße.txt".encode() if sys.platform == "win32" else b"Gr\\xfc\\xdfe.txt"
+    assert expected in r.stdout
 
 
 def test_summary_shows_speed(tmp_path):
@@ -545,6 +567,7 @@ def test_sanitised_name_conflict_copies_only_one(tmp_path):
         assert [p.name for p in dst.iterdir()] == ["foto.jpg"]
 
 
+@needs_trailing_spaces
 def test_sanitised_name_conflict_dry_run(tmp_path):
     src, dst = tmp_path / "src", tmp_path / "dst"
     src.mkdir()
@@ -867,6 +890,7 @@ def test_delete_keeps_directories_that_exist_in_source(tmp_path):
     assert not (dst / "gone").exists()
 
 
+@needs_trailing_spaces
 def test_path_sanitised_is_warning_not_error(tmp_path):
     src, dst = tmp_path / "src", tmp_path / "dst"
     (src / "dir ").mkdir(parents=True)
@@ -1124,6 +1148,7 @@ def test_partial_hash_uses_size_of_opened_file(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "stat", real_stat)
 
 
+@needs_case_sensitive_fs
 def test_multi_source_case_probe_uses_existing_entries(tmp_path, monkeypatch):
     jacp = _load_jacp()
     dst = tmp_path / "dst"
