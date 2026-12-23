@@ -27,18 +27,23 @@ between a computer, FAT32/exFAT drives and cloud mounts such as pCloud. rsync ca
 too, but you have to know which options each of these targets needs. jacp makes the cautious choice
 the default and covers the special cases of these targets itself.
 
-It is a particularly good fit if you want to:
+What sets it apart:
 
-- **Add new files without touching existing ones.** That is what jacp does without any options.
-  rsync updates existing files by default, and skips them with `--ignore-existing`.
-- **Compare contents on a slow or metered mount.** `--hash` samples large files instead of reading
-  them completely. rsync has no equivalent: it compares size and time, size only, or everything.
-- **Clean up a backup as a separate, deliberate step.** `--delete-only` copies nothing, and it
-  refuses to run if the source is empty, for example because a mount is missing.
-- **Copy to FAT32/exFAT drives.** File names with leading or trailing spaces are adjusted and
-  reported, and names that differ only in upper/lower case do not overwrite each other.
-- **Use the same tool on Linux, macOS and Windows.** jacp is one Python file and runs on Windows
-  without WSL or Cygwin.
+- **Partial hash comparison.** `--hash` compares contents, but reads only the first, middle and last
+  MB of files larger than 10 MB. rsync has no such middle way: it compares size and time, size
+  only, or the complete contents with `--checksum`.
+- **Deleting as a separate step.** `--delete-only` cleans up a backup without copying or overwriting
+  anything, so you can preview and run it on its own.
+- **Cautious behaviour on FUSE mounts.** Deletion is refused if the source is empty, for example
+  because it is not mounted, or could not be read completely. If the destination cannot be read
+  completely, nothing is copied, so no existing file is overwritten by mistake. `--hash` does not
+  depend on modification times, which some mounts do not keep.
+- **Deliberately small.** One Python file, no required dependencies and a short list of options.
+  Existing files are never overwritten unless you ask for it, and options that delete have no short
+  form. It runs on Linux, macOS and Windows, there without WSL or Cygwin.
+
+It also takes care of FAT32/exFAT: file names with leading or trailing spaces are adjusted and
+reported, and names that differ only in upper/lower case do not overwrite each other.
 
 For copies over SSH, partial transfers of large files, or exact copies with symlinks, hard links and
 owners, [rsync is the better choice](#when-rsync-is-the-better-choice). The details and measurements
