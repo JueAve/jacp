@@ -40,7 +40,10 @@ What sets it apart:
   depend on modification times, which some mounts do not keep.
 - **Deliberately small.** One Python file, no required dependencies and a short list of options.
   Existing files are never overwritten unless you ask for it, and options that delete have no short
-  form. It runs on Linux, macOS and Windows, there without WSL or Cygwin.
+  form.
+- **Platform independent, including Windows.** The same file with the same options runs on Linux,
+  macOS and Windows 11. On Windows it only needs Python, while rsync usually needs WSL or Cygwin
+  there. The automated tests run on all three systems.
 
 It also takes care of FAT32/exFAT: file names with leading or trailing spaces are adjusted and
 reported, and names that differ only in upper/lower case do not overwrite each other.
