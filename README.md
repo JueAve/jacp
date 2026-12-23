@@ -13,9 +13,36 @@ FAT32/exFAT drives and to or from FUSE mounts such as pCloud or Cryptomator.
 - **One Python file:** no required dependencies, Python 3.9 or newer, tested on Linux, Windows
   and macOS.
 
-**Contents:** [Install](#install) · [Quick start](#quick-start) ·
+**Contents:** [Why not rsync?](#why-not-rsync) · [Install](#install) · [Quick start](#quick-start) ·
 [Example](#example-back-up-photos-to-a-cloud-mount) · [jacp and rsync on FUSE mounts](#jacp-and-rsync-on-fuse-mounts) ·
 [Options](#options) · [Good to know](#good-to-know) · [Exit codes](#exit-codes)
+
+## Why not rsync?
+
+If rsync already does what you need, keep using it. It is mature, fast and far more versatile than
+jacp, and jacp is not meant to replace it.
+
+jacp was written for a narrower job: keeping large photo, music and video collections in sync
+between a computer, FAT32/exFAT drives and cloud mounts such as pCloud. rsync can do most of this
+too, but you have to know which options each of these targets needs. jacp makes the cautious choice
+the default and covers the special cases of these targets itself.
+
+It is a particularly good fit if you want to:
+
+- **Add new files without touching existing ones.** That is what jacp does without any options.
+  rsync updates existing files by default, and skips them with `--ignore-existing`.
+- **Compare contents on a slow or metered mount.** `--hash` samples large files instead of reading
+  them completely. rsync has no equivalent: it compares size and time, size only, or everything.
+- **Clean up a backup as a separate, deliberate step.** `--delete-only` copies nothing, and it
+  refuses to run if the source is empty, for example because a mount is missing.
+- **Copy to FAT32/exFAT drives.** File names with leading or trailing spaces are adjusted and
+  reported, and names that differ only in upper/lower case do not overwrite each other.
+- **Use the same tool on Linux, macOS and Windows.** jacp is one Python file and runs on Windows
+  without WSL or Cygwin.
+
+For copies over SSH, partial transfers of large files, or exact copies with symlinks, hard links and
+owners, [rsync is the better choice](#when-rsync-is-the-better-choice). The details and measurements
+are in [jacp and rsync on FUSE mounts](#jacp-and-rsync-on-fuse-mounts).
 
 ## Install
 
@@ -99,8 +126,7 @@ and speed. To do both steps in one run, use `jacp --hash --delete ~/Photos ~/pCl
 
 ## jacp and rsync on FUSE mounts
 
-rsync is an excellent tool, and [often the better one](#when-rsync-is-the-better-choice). But a
-FUSE mount that is backed by a cloud service looks like a local disk and does not behave like one:
+A FUSE mount that is backed by a cloud service looks like a local disk, but does not behave like one:
 
 - **Reading can mean downloading.** Comparing file contents is expensive.
 - **Modification times may not survive.** Some mounts set the upload time instead of the time
