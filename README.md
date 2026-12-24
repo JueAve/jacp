@@ -15,7 +15,8 @@ FAT32/exFAT drives and to or from FUSE mounts such as pCloud or Cryptomator.
 
 **Contents:** [Why not rsync?](#why-not-rsync) · [Install](#install) · [Quick start](#quick-start) ·
 [Example](#example-back-up-photos-to-a-cloud-mount) · [jacp and rsync on FUSE mounts](#jacp-and-rsync-on-fuse-mounts) ·
-[Options](#options) · [Good to know](#good-to-know) · [Exit codes](#exit-codes)
+[Options](#options) · [Good to know](#good-to-know) · [Exit codes](#exit-codes) ·
+[Third-party software](#third-party-software)
 
 ## Why not rsync?
 
@@ -284,6 +285,30 @@ More examples:
 | 1 | At least one error, or a refused deletion (with `--strict`, also files not copied) |
 | 2 | Invalid command line |
 | 130 | Interrupted with Ctrl+C |
+
+## Third-party software
+
+jacp contains no third-party code and none is bundled with the packages. It uses the following
+software, which is installed separately under its own license.
+
+**To run jacp**
+
+| Software | Used for | License |
+|---|---|---|
+| [Python](https://www.python.org/) 3.9 or newer, with its standard library | Required | PSF-2.0 |
+| [xxhash](https://github.com/ifduyue/python-xxhash) for Python, which includes the [xxHash](https://github.com/Cyan4973/xxHash) library | Optional, faster hashing | BSD-2-Clause (both) |
+
+**Only to develop, test and publish jacp**
+
+| Software | Used for | License |
+|---|---|---|
+| [pytest](https://github.com/pytest-dev/pytest) | Tests | MIT |
+| [setuptools](https://github.com/pypa/setuptools), [build](https://github.com/pypa/build) | Python packages | MIT |
+| [dpkg-deb](https://wiki.debian.org/Teams/Dpkg) | `.deb` package | GPL-2.0-or-later |
+| [apt-ftparchive](https://salsa.debian.org/apt-team/apt) | apt repository | GPL-2.0-or-later |
+| [gzip](https://www.gnu.org/software/gzip/), [GnuPG](https://gnupg.org/) | Compressing and signing | GPL-3.0-or-later |
+| GitHub Actions [checkout](https://github.com/actions/checkout), [setup-python](https://github.com/actions/setup-python), [upload-artifact](https://github.com/actions/upload-artifact), [download-artifact](https://github.com/actions/download-artifact), [upload-pages-artifact](https://github.com/actions/upload-pages-artifact), [deploy-pages](https://github.com/actions/deploy-pages) | Automated tests and releases | MIT |
+| [gh-action-pypi-publish](https://github.com/pypa/gh-action-pypi-publish) | Upload to PyPI | BSD-3-Clause |
 
 ## License
 
