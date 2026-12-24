@@ -324,9 +324,9 @@ __version__ = "4.0.0"
 #
 # Compatible with Windows 11, macOS, and Linux (Python >= 3.9).
 #
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MIT-0
 #
-# MIT License
+# MIT No Attribution
 #
 # Copyright (c) 2026 JueAve
 #
@@ -335,10 +335,7 @@ __version__ = "4.0.0"
 # in the Software without restriction, including without limitation the rights
 # to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 # copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# furnished to do so.
 #
 # THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 # IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,

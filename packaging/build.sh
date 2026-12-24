@@ -30,7 +30,7 @@ sed "s/@VERSION@/$version/" packaging/jacp.1 | gzip -9n > "$man/jacp.1.gz"
     echo
     echo "Files: *"
     sed -n 's/^Copyright (c) /Copyright: /p' LICENSE
-    echo "License: MIT"
+    echo "License: MIT-0"
     sed '1,/^Copyright/d' LICENSE | sed '1d; s/^$/./; s/^/ /'
 } > "$doc/copyright"
 sed -n '/H I S T O R Y/,/-- Recursive copy/p' jacp.py | sed '1,2d; $d' | sed '$d; s/^# \{0,1\}//' \

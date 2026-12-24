@@ -287,4 +287,5 @@ More examples:
 
 ## License
 
-[MIT](https://github.com/JueAve/jacp/blob/main/LICENSE). Provided without any warranty.
+[MIT-0](https://github.com/JueAve/jacp/blob/main/LICENSE) (MIT No Attribution): use, change and share it freely,
+no credit required. Provided without any warranty.
